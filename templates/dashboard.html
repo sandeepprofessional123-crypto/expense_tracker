@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Spendly{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+    <div class="dashboard-inner">
+
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">My Expenses</h1>
+                <p class="page-subtitle">{{ current_month }}</p>
+            </div>
+            <a href="{{ url_for('add_expense') }}" class="btn-primary">+ Add expense</a>
+        </div>
+
+        <!-- Monthly Summary -->
+        <section class="summary-section">
+            <div class="summary-header">
+                <span class="summary-label">This month</span>
+                <span class="summary-total">₹{{ "%.2f"|format(monthly_total) }}</span>
+            </div>
+            {% if monthly_summary %}
+            <div class="summary-categories">
+                {% for row in monthly_summary %}
+                <div class="summary-cat-row">
+                    <span class="cat-badge cat-{{ row.category|lower }}">{{ row.category }}</span>
+                    <span class="cat-amount">₹{{ "%.2f"|format(row.total) }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="summary-empty">No expenses logged this month.</p>
+            {% endif %}
+        </section>
+
+        <!-- Date Filter -->
+        <section class="filter-section">
+            <form method="GET" action="{{ url_for('dashboard') }}" class="filter-form">
+                <div class="filter-group">
+                    <label for="start_date">From</label>
+                    <input type="date" id="start_date" name="start_date"
+                           class="form-input" value="{{ start_date or '' }}">
+                </div>
+                <div class="filter-group">
+                    <label for="end_date">To</label>
+                    <input type="date" id="end_date" name="end_date"
+                           class="form-input" value="{{ end_date or '' }}">
+                </div>
+                <button type="submit" class="btn-filter">Filter</button>
+                {% if start_date or end_date %}
+                <a href="{{ url_for('dashboard') }}" class="btn-clear">Clear</a>
+                {% endif %}
+            </form>
+        </section>
+
+        <!-- Expense List -->
+        {% if expenses %}
+        <section class="expense-list">
+            {% for expense in expenses %}
+            <div class="expense-row">
+                <span class="expense-date">{{ expense.date }}</span>
+                <span class="cat-badge cat-{{ expense.category|lower }}">{{ expense.category }}</span>
+                <span class="expense-desc">{{ expense.description or '—' }}</span>
+                <span class="expense-amount">₹{{ "%.2f"|format(expense.amount) }}</span>
+                <div class="expense-actions">
+                    <a href="{{ url_for('edit_expense', id=expense.id) }}" class="action-btn action-edit">Edit</a>
+                    <a href="{{ url_for('delete_expense', id=expense.id) }}" class="action-btn action-delete"
+                       onclick="return confirm('Delete this expense? This cannot be undone.')">Delete</a>
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+
+        {% else %}
+        <div class="empty-state">
+            <p class="empty-title">No expenses yet</p>
+            <p class="empty-body">
+                {% if start_date or end_date %}
+                No expenses found for the selected date range.
+                {% else %}
+                Add your first expense to start tracking.
+                {% endif %}
+            </p>
+            {% if not (start_date or end_date) %}
+            <a href="{{ url_for('add_expense') }}" class="btn-primary">Add expense</a>
+            {% else %}
+            <a href="{{ url_for('dashboard') }}" class="btn-ghost">Clear filter</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

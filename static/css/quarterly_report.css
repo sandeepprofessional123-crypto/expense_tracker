@@ -1,0 +1,106 @@
+/* ── Quarterly Report ─────────────────────────────────────────────── */
+
+.qr-header {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.25rem;
+}
+
+.qr-title {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  color: var(--ink);
+  margin: 0;
+}
+
+.qr-subtitle {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  margin: 0;
+  flex: 1;
+}
+
+/* ── Quarter grid ─────────────────────────────────────────────────── */
+
+.qr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+
+/* ── Quarter card ─────────────────────────────────────────────────── */
+
+.qr-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.qr-card-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.qr-label {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.qr-total {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Category rows ────────────────────────────────────────────────── */
+
+.qr-cats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.cat-row-pct {
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  text-align: right;
+  margin-top: 0.15rem;
+}
+
+/* ── Empty state ──────────────────────────────────────────────────── */
+
+.qr-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem 2rem;
+  text-align: center;
+}
+
+.qr-empty-text {
+  color: var(--ink-muted);
+  font-size: 1rem;
+  margin: 0;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .qr-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .qr-grid {
+    grid-template-columns: 1fr;
+  }
+}

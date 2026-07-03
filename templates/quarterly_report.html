@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Quarterly Report — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/quarterly_report.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+  <div class="profile-inner">
+
+    <div class="qr-header">
+      <h1 class="qr-title">Quarterly Report</h1>
+      <p class="qr-subtitle">Your spending summarised by quarter</p>
+      <a href="{{ url_for('profile') }}" class="btn-ghost">← Back to Dashboard</a>
+    </div>
+
+    {% if not quarters %}
+    <div class="qr-empty profile-section">
+      <p class="qr-empty-text">No expenses recorded yet.</p>
+      <a href="{{ url_for('add_expense') }}" class="btn-primary">Add your first expense</a>
+    </div>
+
+    {% else %}
+    <div class="qr-grid">
+      {% for q in quarters %}
+      <div class="profile-section qr-card">
+
+        <div class="qr-card-header">
+          <span class="qr-label">{{ q.label }}</span>
+          <span class="qr-total">₹{{ q.total }}</span>
+        </div>
+
+        <div class="qr-cats">
+          {% for cat in q.categories %}
+          <div class="cat-row">
+            <div class="cat-row-header">
+              <span class="cat-row-name">{{ cat.name }}</span>
+              <span class="cat-row-amount">₹{{ cat.amount }}</span>
+            </div>
+            <div class="cat-bar-track">
+              <div class="cat-bar cat-bar--{{ cat.name | lower }}"
+                   style="width: {{ cat.percent }}%"></div>
+            </div>
+            <span class="cat-row-pct">{{ cat.percent }}%</span>
+          </div>
+          {% endfor %}
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

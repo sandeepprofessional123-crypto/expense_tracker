@@ -170,3 +170,59 @@ def get_category_breakdown(user_id, date_from=None, date_to=None):
         }
         for r, pct in zip(rows, pcts)
     ]
+
+
+def get_quarterly_breakdown(user_id):
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT "
+        "strftime('%Y', date) AS year, "
+        "(CAST(strftime('%m', date) AS INTEGER) - 1) / 3 AS q, "
+        "category, "
+        "SUM(amount) AS total "
+        "FROM expenses "
+        "WHERE user_id = ? "
+        "GROUP BY year, q, category "
+        "ORDER BY year DESC, q DESC",
+        (user_id,),
+    ).fetchall()
+    conn.close()
+
+    quarters = {}
+    quarter_order = []
+
+    for row in rows:
+        year = int(row["year"])
+        quarter = row["q"] + 1
+        key = (year, quarter)
+        if key not in quarters:
+            quarters[key] = []
+            quarter_order.append(key)
+        quarters[key].append((row["category"], float(row["total"])))
+
+    result = []
+    for key in quarter_order:
+        year, quarter = key
+        cats = sorted(quarters[key], key=lambda x: x[1], reverse=True)
+        grand_total = sum(amt for _, amt in cats)
+
+        pcts = [int(amt / grand_total * 100) for _, amt in cats]
+        if pcts:
+            pcts[0] += 100 - sum(pcts)
+
+        result.append({
+            "label": f"Q{quarter} {year}",
+            "year": year,
+            "quarter": quarter,
+            "total": "{:,.2f}".format(grand_total),
+            "categories": [
+                {
+                    "name": name,
+                    "amount": "{:,.2f}".format(amt),
+                    "percent": pct,
+                }
+                for (name, amt), pct in zip(cats, pcts)
+            ],
+        })
+
+    return result

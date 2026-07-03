@@ -19,6 +19,7 @@ from database.queries import (
     delete_expense_by_id,
     get_category_breakdown,
     get_expense_by_id,
+    get_quarterly_breakdown,
     get_recent_transactions,
     get_summary_stats,
     get_user_by_id,
@@ -179,6 +180,14 @@ def profile():
         date_to=date_to,
         presets=presets,
     )
+
+
+@app.route("/reports/quarterly")
+def quarterly_report():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+    quarters = get_quarterly_breakdown(session["user_id"])
+    return render_template("quarterly_report.html", quarters=quarters)
 
 
 @app.route("/analytics")

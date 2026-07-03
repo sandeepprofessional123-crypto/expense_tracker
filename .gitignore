@@ -11,3 +11,5 @@ __pycache__/
 .claude/settings.local.json
 .pytest_cache/
 .coverage
+.mcp.json
+mcp.json

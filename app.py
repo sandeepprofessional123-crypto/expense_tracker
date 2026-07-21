@@ -19,9 +19,12 @@ from database.queries import (
     delete_expense_by_id,
     get_category_breakdown,
     get_expense_by_id,
+    get_monthly_category_breakdown,
+    get_monthly_trend,
     get_quarterly_breakdown,
     get_recent_transactions,
     get_summary_stats,
+    get_top_expenses,
     get_user_by_id,
     insert_expense,
     update_expense,
@@ -194,7 +197,77 @@ def quarterly_report():
 def analytics():
     if not session.get("user_id"):
         return redirect(url_for("login"))
-    return render_template("analytics.html")
+
+    uid = session["user_id"]
+    stats = get_summary_stats(uid)
+    monthly_trend, max_month = get_monthly_trend(uid)
+    categories = get_category_breakdown(uid)
+    top_expenses = get_top_expenses(uid)
+
+    total_num = float(stats["total"].replace(",", ""))
+    avg = "{:,.2f}".format(total_num / stats["count"]) if stats["count"] > 0 else "0.00"
+
+    return render_template(
+        "analytics.html",
+        stats=stats,
+        avg=avg,
+        monthly_trend=monthly_trend,
+        max_month=max_month,
+        categories=categories,
+        top_expenses=top_expenses,
+    )
+
+
+@app.route("/dashboard/monthly")
+def monthly_dashboard():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    uid = session["user_id"]
+    today = date.today()
+
+    this_month_from = today.replace(day=1).isoformat()
+    this_month_to = today.replace(
+        day=calendar.monthrange(today.year, today.month)[1]
+    ).isoformat()
+
+    last_month_first = date.fromisoformat(_months_ago(today, 1))
+    last_month_from = last_month_first.isoformat()
+    last_month_to = last_month_first.replace(
+        day=calendar.monthrange(last_month_first.year, last_month_first.month)[1]
+    ).isoformat()
+
+    ytd_from = date(today.year, 1, 1).isoformat()
+
+    this_month_stats = get_summary_stats(uid, this_month_from, this_month_to)
+    last_month_stats = get_summary_stats(uid, last_month_from, last_month_to)
+    ytd_stats = get_summary_stats(uid, ytd_from, today.isoformat())
+
+    monthly_trend, max_month = get_monthly_trend(uid, months=12)
+    monthly_breakdown = get_monthly_category_breakdown(uid, months=12)
+
+    this_total = float(this_month_stats["total"].replace(",", ""))
+    last_total = float(last_month_stats["total"].replace(",", ""))
+    if last_total > 0:
+        diff = (this_total - last_total) / last_total * 100
+        mom_label = f"{'↑' if diff >= 0 else '↓'} {abs(diff):.1f}% vs last month"
+    elif this_total > 0:
+        mom_label = "↑ First month with data"
+    else:
+        mom_label = "No spend yet"
+
+    return render_template(
+        "monthly_dashboard.html",
+        this_month_stats=this_month_stats,
+        last_month_stats=last_month_stats,
+        ytd_stats=ytd_stats,
+        monthly_trend=monthly_trend,
+        max_month=max_month,
+        monthly_breakdown=monthly_breakdown,
+        mom_label=mom_label,
+        current_month_label=today.strftime("%B %Y"),
+        ytd_label=f"Jan–{today.strftime('%b')} {today.year}",
+    )
 
 
 @app.route("/expenses/add", methods=["GET", "POST"])

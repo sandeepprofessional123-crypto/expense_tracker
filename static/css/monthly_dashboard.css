@@ -1,0 +1,230 @@
+.mn-page {
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+.mn-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+.mn-page-header {
+  border-bottom: 1px solid var(--border, #e5e5e5);
+  padding-bottom: 1rem;
+}
+
+.mn-page-title {
+  font-family: "DM Serif Display", serif;
+  font-size: 2rem;
+  color: var(--ink);
+  margin: 0 0 0.25rem;
+}
+
+.mn-page-sub {
+  font-size: 0.9rem;
+  color: var(--muted, #6b7280);
+  margin: 0;
+}
+
+/* ── Summary cards ───────────────────────────────────────── */
+.mn-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.mn-stat-card {
+  background: var(--paper, #fff);
+  border: 1px solid var(--border, #e5e5e5);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.mn-stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted, #6b7280);
+}
+
+.mn-stat-value {
+  font-family: "DM Serif Display", serif;
+  font-size: 1.75rem;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.mn-stat-sub {
+  font-size: 0.8rem;
+  color: var(--muted, #6b7280);
+}
+
+/* ── Card wrapper ────────────────────────────────────────── */
+.mn-card {
+  background: var(--paper, #fff);
+  border: 1px solid var(--border, #e5e5e5);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.mn-section-title {
+  font-family: "DM Serif Display", serif;
+  font-size: 1.15rem;
+  color: var(--ink);
+  margin: 0 0 1.25rem;
+}
+
+.mn-empty {
+  color: var(--muted, #6b7280);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* ── Bar chart ───────────────────────────────────────────── */
+.mn-trend-chart {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 6px;
+  height: 160px;
+  align-items: end;
+}
+
+.mn-trend-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  cursor: default;
+}
+
+.mn-bar-area {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.mn-bar {
+  width: 100%;
+  background: var(--accent, #7c3aed);
+  border-radius: 4px 4px 0 0;
+  min-height: 2px;
+  opacity: 0.45;
+  transition: opacity 0.15s;
+}
+
+.mn-trend-col:hover .mn-bar {
+  opacity: 0.8;
+}
+
+.mn-bar--peak {
+  opacity: 0.85;
+}
+
+.mn-bar--current {
+  background: var(--accent-2, #db2777);
+  opacity: 0.85;
+}
+
+.mn-bar-label {
+  font-size: 0.68rem;
+  color: var(--muted, #6b7280);
+  white-space: nowrap;
+}
+
+/* ── Breakdown table ─────────────────────────────────────── */
+.mn-table-wrap {
+  overflow-x: auto;
+}
+
+.mn-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.mn-table th {
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted, #6b7280);
+  padding: 0 0.75rem 0.75rem;
+  border-bottom: 1px solid var(--border, #e5e5e5);
+}
+
+.mn-table td {
+  padding: 0.8rem 0.75rem;
+  border-bottom: 1px solid var(--border, #e5e5e5);
+  vertical-align: top;
+}
+
+.mn-table tr:last-child td {
+  border-bottom: none;
+}
+
+.mn-month-cell {
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.mn-col-total {
+  white-space: nowrap;
+}
+
+.mn-total-cell {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.mn-cats-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ── Category chips ──────────────────────────────────────── */
+.mn-cat-chip {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: #f3f4f6;
+  color: var(--ink);
+}
+
+.mn-cat-chip--food        { background: #fef3c7; color: #92400e; }
+.mn-cat-chip--transport   { background: #dbeafe; color: #1e40af; }
+.mn-cat-chip--bills       { background: #fce7f3; color: #9d174d; }
+.mn-cat-chip--health      { background: #d1fae5; color: #065f46; }
+.mn-cat-chip--entertainment { background: #ede9fe; color: #5b21b6; }
+.mn-cat-chip--shopping    { background: #ffedd5; color: #9a3412; }
+.mn-cat-chip--other       { background: #f3f4f6; color: #374151; }
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .mn-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .mn-trend-chart {
+    grid-template-columns: repeat(6, 1fr);
+    overflow: hidden;
+  }
+
+  .mn-trend-col:nth-child(-n+6) {
+    display: none;
+  }
+}

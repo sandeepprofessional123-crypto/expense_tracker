@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Monthly — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/monthly_dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="mn-page">
+  <div class="mn-inner">
+
+    <div class="mn-page-header">
+      <h1 class="mn-page-title">Monthly Dashboard</h1>
+      <p class="mn-page-sub">Aggregated spending by month</p>
+    </div>
+
+    <div class="mn-stats">
+      <div class="mn-stat-card">
+        <span class="mn-stat-label">{{ current_month_label }}</span>
+        <span class="mn-stat-value">₹{{ this_month_stats.total }}</span>
+        <span class="mn-stat-sub">{{ mom_label }}</span>
+      </div>
+      <div class="mn-stat-card">
+        <span class="mn-stat-label">Last Month</span>
+        <span class="mn-stat-value">₹{{ last_month_stats.total }}</span>
+        <span class="mn-stat-sub">{{ last_month_stats.count }} transactions</span>
+      </div>
+      <div class="mn-stat-card">
+        <span class="mn-stat-label">Year to Date</span>
+        <span class="mn-stat-value">₹{{ ytd_stats.total }}</span>
+        <span class="mn-stat-sub">{{ ytd_label }}</span>
+      </div>
+    </div>
+
+    <div class="mn-card">
+      <h2 class="mn-section-title">Spending — Last 12 Months</h2>
+      {% if max_month != "0.00" %}
+      <div class="mn-trend-chart">
+        {% for month in monthly_trend %}
+        <div class="mn-trend-col{% if loop.last %} mn-trend-col--current{% endif %}"
+             title="{{ month.label }}: ₹{{ month.formatted }}">
+          <div class="mn-bar-area">
+            <div class="mn-bar{% if month.pct == 100 %} mn-bar--peak{% endif %}{% if loop.last %} mn-bar--current{% endif %}"
+                 style="height: {{ month.pct }}%"></div>
+          </div>
+          <span class="mn-bar-label">{{ month.short_label }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="mn-empty">No spending data yet. Add some expenses to see your trend.</p>
+      {% endif %}
+    </div>
+
+    <div class="mn-card">
+      <h2 class="mn-section-title">Month-by-Month Breakdown</h2>
+      {% if monthly_breakdown %}
+      <div class="mn-table-wrap">
+        <table class="mn-table">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th class="mn-col-total">Total</th>
+              <th>Categories</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in monthly_breakdown %}
+            <tr>
+              <td class="mn-month-cell">{{ row.label }}</td>
+              <td class="mn-total-cell">₹{{ row.total }}</td>
+              <td class="mn-cats-cell">
+                {% for cat in row.categories %}
+                <span class="mn-cat-chip mn-cat-chip--{{ cat.name | lower }}">
+                  {{ cat.name }} ₹{{ cat.amount }}
+                </span>
+                {% endfor %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="mn-empty">No expenses recorded yet.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

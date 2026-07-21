@@ -20,7 +20,9 @@
             </a>
             <div class="nav-links">
                 {% if session.user_id %}
+                <span class="nav-username">{{ session.user_name }}</span>
                 <a href="{{ url_for('analytics') }}" class="{{ 'nav-link-active' if request.endpoint == 'analytics' else '' }}">Analytics</a>
+                <a href="{{ url_for('monthly_dashboard') }}" class="{{ 'nav-link-active' if request.endpoint == 'monthly_dashboard' else '' }}">Monthly</a>
                 <a href="{{ url_for('profile') }}" class="{{ 'nav-link-active' if request.endpoint == 'profile' else '' }}">Dashboard</a>
                 <a href="{{ url_for('logout') }}">Sign out</a>
                 {% else %}

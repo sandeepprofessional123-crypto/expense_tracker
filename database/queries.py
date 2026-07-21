@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from database.db import get_db
 
@@ -170,6 +170,109 @@ def get_category_breakdown(user_id, date_from=None, date_to=None):
         }
         for r, pct in zip(rows, pcts)
     ]
+
+
+def get_monthly_trend(user_id, months=12):
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT strftime('%Y-%m', date) AS month, SUM(amount) AS total "
+        "FROM expenses "
+        "WHERE user_id = ? AND date >= date('now', ? || ' months', 'start of month') "
+        "GROUP BY month ORDER BY month ASC",
+        (user_id, f"-{months - 1}"),
+    ).fetchall()
+    conn.close()
+
+    totals = {row["month"]: float(row["total"]) for row in rows}
+
+    today = date.today()
+    result = []
+    for i in range(months - 1, -1, -1):
+        m = today.month - i
+        y = today.year
+        while m <= 0:
+            m += 12
+            y -= 1
+        key = f"{y:04d}-{m:02d}"
+        total = totals.get(key, 0.0)
+        dt = datetime.strptime(key + "-01", "%Y-%m-%d")
+        result.append({
+            "month": key,
+            "label": dt.strftime("%b %Y"),
+            "short_label": dt.strftime("%b"),
+            "total": total,
+            "formatted": "{:,.2f}".format(total),
+        })
+
+    max_total = max((r["total"] for r in result), default=0)
+    for r in result:
+        r["pct"] = int(r["total"] / max_total * 100) if max_total > 0 else 0
+
+    return result, "{:,.2f}".format(max_total)
+
+
+def get_top_expenses(user_id, limit=5):
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT id, amount, category, date, description "
+        "FROM expenses WHERE user_id = ? ORDER BY amount DESC LIMIT ?",
+        (user_id, limit),
+    ).fetchall()
+    conn.close()
+    return [
+        {
+            "id": row["id"],
+            "amount": "{:,.2f}".format(row["amount"]),
+            "category": row["category"],
+            "date": datetime.strptime(row["date"], "%Y-%m-%d").strftime("%d %b %Y"),
+            "description": row["description"] or "—",
+        }
+        for row in rows
+    ]
+
+
+def get_monthly_category_breakdown(user_id, months=12):
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT strftime('%Y-%m', date) AS month, category, SUM(amount) AS total "
+        "FROM expenses "
+        "WHERE user_id = ? AND date >= date('now', ? || ' months', 'start of month') "
+        "GROUP BY month, category "
+        "ORDER BY month DESC, total DESC",
+        (user_id, f"-{months - 1}"),
+    ).fetchall()
+    conn.close()
+
+    months_map = {}
+    month_order = []
+
+    for row in rows:
+        key = row["month"]
+        if key not in months_map:
+            months_map[key] = {"total": 0.0, "categories": []}
+            month_order.append(key)
+        months_map[key]["total"] += float(row["total"])
+        months_map[key]["categories"].append(
+            {"name": row["category"], "amount": float(row["total"])}
+        )
+
+    result = []
+    for key in month_order:
+        data = months_map[key]
+        dt = datetime.strptime(key + "-01", "%Y-%m-%d")
+        result.append(
+            {
+                "month": key,
+                "label": dt.strftime("%B %Y"),
+                "total": "{:,.2f}".format(data["total"]),
+                "categories": [
+                    {"name": c["name"], "amount": "{:,.2f}".format(c["amount"])}
+                    for c in data["categories"]
+                ],
+            }
+        )
+
+    return result
 
 
 def get_quarterly_breakdown(user_id):
